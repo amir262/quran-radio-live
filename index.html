@@ -2,43 +2,280 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow,noarchive">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tRxE7Ri/ww5OYpTx5sxI3tdDHSwMU5M7wPVdDl9DV44='; style-src 'unsafe-inline'; frame-src https://player.radioislam.or.id; media-src https://backup.qurango.net; base-uri 'none'; form-action 'none'">
 <title>راديو القرآن الكريم</title>
-
 <style>
-:root{color-scheme:light;--paper:#f8f4e9;--ink:#163d35;--quiet:#476258;--line:#ddd8c7;--cream:#fffaf0;--gold:#e8c58a;font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.7}a{color:inherit}a:focus-visible,button:focus-visible{outline:3px solid #a35e20;outline-offset:5px}button{font:inherit}a,button{-webkit-tap-highlight-color:transparent}.wrap{width:min(100% - 32px,1040px);margin:auto}.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-block:22px;border-bottom:1px solid var(--line);font-size:.82rem;font-weight:700}.mark{display:flex;align-items:center;gap:9px}.mark svg{width:23px;height:23px}.preview{color:var(--quiet);font-weight:500}.main{display:grid;align-items:center;gap:29px;padding-block:44px 35px}.eyebrow{display:flex;align-items:center;gap:8px;color:#475e53;font-size:.79rem;font-weight:700;margin:0 0 12px}.eyebrow:before{content:"";height:7px;width:7px;border-radius:50%;background:#9b562e;box-shadow:0 0 0 4px #9b562e1c;margin-inline-start:4px}h1{margin:0;font:700 clamp(2.3rem,5vw,3.65rem)/1.18 "Noto Naskh Arabic",Georgia,serif;letter-spacing:-.02em}.city{display:block;color:#795024;margin-top:.08em}.intro{color:var(--quiet);margin:19px 0 0;max-width:30rem}.panel{background:#153d34;color:#fff4d9;border-radius:22px;overflow:hidden;border:1px solid #14392f;box-shadow:0 13px 32px #27362920}.art{position:relative;overflow:hidden;display:grid;place-items:center;aspect-ratio:16/10;background:radial-gradient(ellipse at 45% 100%,#315a47,#153a32 66%,#102d28);isolation:isolate}.art>svg{width:100%;height:100%;position:absolute;inset:0;z-index:-1;color:var(--gold)}.open{appearance:none;text-decoration:none;cursor:pointer;color:#15382e;background:#f5d9a1;border:0;border-radius:999px;display:inline-flex;gap:10px;justify-content:center;align-items:center;min-height:49px;padding:9px 18px;font-weight:750;font-size:.88rem;line-height:1.5;box-shadow:0 4px 22px #0c251c57}.open:hover{background:#fff0c3}.open svg{width:16px;height:16px;flex:none}.open:focus-visible{outline-color:white}.panel-meta{padding:13px 14px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #f4d69d30;font-size:.75rem}.panel-meta span{color:#e4dbc6}.panel-meta a{text-underline-offset:.24em;min-height:36px;display:inline-flex;align-items:center}.panel iframe{width:100%;aspect-ratio:16/10;display:block;border:0;background:#102f29}.status{color:var(--quiet);font-size:.78rem;min-height:1.75em;margin:10px 2px 0}.foot{padding-block:15px 22px;border-top:1px solid var(--line);font-size:.77rem;color:var(--quiet);display:flex;justify-content:space-between;flex-wrap:wrap;gap:5px 20px}.foot a{text-underline-offset:.24em;min-height:32px;display:inline-flex;align-items:center}[hidden]{display:none!important}@media (min-width:780px){.top{padding-block:25px}.main{grid-template-columns:1fr 1.12fr;gap:54px;padding-block:76px 66px}.panel-meta{padding-inline:18px}}@media (max-width:350px){.wrap{width:calc(100% - 24px)}.main{padding-top:32px}.open{padding-inline:13px}.panel-meta{gap:3px}.panel-meta a{min-height:32px}}
+:root{
+  color-scheme:light;
+  --paper:#f8f4e9; --ink:#163d35; --quiet:#476258; --line:#ddd8c7;
+  --cream:#fffaf0; --gold:#e8c58a; --deep:#153d34; --accent:#9b562e;
+  --ok:#1d7a4f; --err:#b3372a;
+  font-family:"Noto Sans Arabic",Tahoma,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-size:16px;line-height:1.7}
+button{font:inherit;-webkit-tap-highlight-color:transparent}
+a,button{touch-action:manipulation}
+button:focus-visible,a:focus-visible{outline:3px solid #a35e20;outline-offset:4px}
 
-.art{aspect-ratio:16/8}.panel-meta{border:none}
+/* ===== top status bar: always says what is playing ===== */
+.statusbar{
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;gap:10px;
+  padding:10px 16px;min-height:52px;
+  background:var(--cream);border-bottom:1px solid var(--line);
+  font-size:.9rem;font-weight:700;
+}
+.statusbar .dot{
+  flex:none;width:11px;height:11px;border-radius:50%;
+  background:#c9c2ae; /* idle grey */
+}
+.statusbar[data-mode="live"] .dot{background:var(--ok);animation:pulse 1.6s infinite}
+.statusbar[data-mode="busy"] .dot{background:var(--accent);animation:pulse .9s infinite}
+.statusbar[data-mode="error"] .dot{background:var(--err)}
+.statusbar[data-mode="live"] .bartext{color:var(--ok)}
+.statusbar[data-mode="error"] .bartext{color:var(--err)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
 
+.wrap{width:min(100% - 28px,640px);margin:auto}
 
+header.top{padding-block:18px 6px}
+.eyebrow{display:flex;align-items:center;gap:8px;color:#475e53;font-size:.8rem;font-weight:700;margin:0 0 8px}
+.eyebrow:before{content:"";height:7px;width:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px #9b562e1c}
+h1{margin:0;font:700 clamp(1.7rem,6vw,2.4rem)/1.25 "Noto Naskh Arabic",Georgia,serif}
+.intro{color:var(--quiet);margin:10px 0 0;font-size:.95rem}
 
-@page{size:104mm 202mm;margin:0}@media print{html,body{margin:0;padding:0;print-color-adjust:exact;-webkit-print-color-adjust:exact}.foot{break-inside:avoid}}.panel iframe{display:block;width:100%;min-height:220px;height:220px;border:none;background:#f8f4e9;aspect-ratio:auto}.station-badge{color:#ffe5b1;border:1px solid #e8c58a83;background:#153b31eb;border-radius:99px;padding:7px 17px;font-size:.85rem}.art{aspect-ratio:16/6}@media(max-width:390px){.art{aspect-ratio:16/5}}
+/* ===== station cards ===== */
+.stations{display:grid;gap:18px;padding-block:22px 26px}
+.station{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 22px #27362914}
+.station[data-active="true"]{border-color:var(--ok);box-shadow:0 8px 26px #1d7a4f2e}
+.station-head{
+  display:flex;align-items:center;gap:10px;
+  padding:14px 16px 10px;
+}
+.station-head .livechip{
+  display:none;flex:none;align-items:center;gap:6px;
+  color:#fff;background:var(--ok);border-radius:99px;
+  font-size:.72rem;font-weight:800;padding:3px 10px;
+}
+.station[data-active="true"] .livechip{display:inline-flex}
+.station-head .livechip i{width:7px;height:7px;border-radius:50%;background:#fff;animation:pulse 1.6s infinite}
+.station h2{margin:0;font-size:1.06rem;line-height:1.45}
+.station .desc{margin:0;padding:0 16px 4px;color:var(--quiet);font-size:.86rem}
 
-/* Keep the original station widget and add a separate player for the second station. */
-.main{display:block;padding-block:36px 30px}.intro{margin:12px 0 0;max-width:none}.city{display:inline}.heading{margin-bottom:24px}.stations{display:grid;gap:18px;align-items:start}.station{min-width:0}.station-title{color:#ffe5b1;border:1px solid #e8c58a83;background:#153b31eb;border-radius:99px;margin:0 14px;padding:6px 15px;text-align:center;font-size:.86rem;line-height:1.45}.art{aspect-ratio:auto;min-height:76px}.live-audio{background:#f8f4e9;color:var(--ink);min-height:220px;display:flex;flex-direction:column;justify-content:center;gap:15px;padding:18px}.live-audio p{margin:0}.live-audio .detail{color:var(--quiet);font-size:.87rem}.live-audio audio{display:block;width:100%;height:54px;direction:ltr}.hint{margin:12px 2px 0;color:var(--quiet);font-size:.8rem}@media (min-width:720px){.main{padding-block:46px 35px}.stations{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}.heading{margin-bottom:26px}}
-.widget-launch{align-items:flex-start}.widget-launch .open{box-shadow:none}.widget-launch .open:focus-visible{outline-color:#a35e20}</style>
+/* big play control */
+.control{display:flex;align-items:center;gap:14px;padding:12px 16px 14px}
+.playbtn{
+  flex:none;appearance:none;border:0;cursor:pointer;
+  width:64px;height:64px;border-radius:50%;
+  background:var(--deep);color:var(--gold);
+  display:grid;place-items:center;
+  box-shadow:0 6px 18px #0c251c40;
+}
+.playbtn:active{transform:scale(.95)}
+.playbtn svg{width:26px;height:26px}
+.playbtn .icon-pause{display:none}
+.playbtn[data-playing="true"] .icon-play{display:none}
+.playbtn[data-playing="true"] .icon-pause{display:block}
+.stateline{min-width:0;font-size:.88rem;font-weight:700}
+.stateline .sub{display:block;font-weight:500;color:var(--quiet);font-size:.78rem;min-height:1.5em}
+.stateline[data-tone="busy"] .sub{color:var(--accent)}
+.stateline[data-tone="error"] .sub{color:var(--err)}
+.stateline[data-tone="live"] .sub{color:var(--ok)}
+
+/* retry + frame area */
+.actions{display:none;padding:0 16px 14px}
+.actions.show{display:block}
+.retry{
+  appearance:none;cursor:pointer;border:1.5px solid var(--accent);background:#fff;
+  color:var(--accent);border-radius:99px;font-weight:800;font-size:.84rem;
+  padding:8px 18px;min-height:42px;
+}
+.station iframe{width:100%;min-height:220px;height:220px;border:0;display:block;background:var(--paper)}
+.framehost:empty{display:none}
+.meta{padding:10px 16px 12px;border-top:1px solid var(--line);font-size:.74rem;color:var(--quiet);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.meta a{color:inherit;text-underline-offset:.24em;min-height:32px;display:inline-flex;align-items:center}
+
+footer.foot{padding-block:6px 26px;color:var(--quiet);font-size:.78rem}
+[hidden]{display:none!important}
+@media (max-width:350px){.wrap{width:calc(100% - 20px)}.playbtn{width:58px;height:58px}}
+</style>
 </head>
 <body>
-<div class="wrap">
-<header class="top"><span class="mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5.4a9.3 9.3 0 0 0 0 13.2M19 5.4a9.3 9.3 0 0 1 0 13.2M8 8.4a5 5 0 0 0 0 7.2M16 8.4a5 5 0 0 1 0 7.2"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg> راديو القرآن</span><span class="preview">استماع عبر الإنترنت</span></header>
-<main class="main">
-<section class="heading" aria-labelledby="heading"><p class="eyebrow">البث الإذاعي المباشر</p><h1 id="heading">راديو القرآن <span class="city">الكريم</span></h1><p class="intro">اختار محطة واضغط تشغيل للاستماع من الصفحة.</p></section>
-<div class="stations">
-<section class="station" aria-labelledby="mixed"><div class="panel"><div class="art"><svg viewBox="0 0 440 275" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><defs><pattern id="ornament-mixed" width="43" height="43" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h43v43H0zM21.5 0 43 21.5 21.5 43 0 21.5z" stroke="currentColor" stroke-opacity=".105" stroke-width="1"/></pattern><linearGradient id="fade-mixed" x2="0" y2="1"><stop stop-color="#102d28" stop-opacity=".24"/><stop offset="1" stop-color="#102d28" stop-opacity="0"/></linearGradient></defs><path fill="url(#ornament-mixed)" d="M0 0h440v275H0z"/><path fill="url(#fade-mixed)" d="M0 0h440v275H0z"/><g stroke="currentColor"><path opacity=".39" d="M105 275V128c0-36 15-58 48-75 29-15 50-28 67-48 17 20 38 33 67 48 33 17 48 39 48 75v147"/><path opacity=".50" d="M124 275V129c0-30 14-47 40-61 23-12 40-22 56-38 16 16 33 26 56 38 26 14 40 31 40 61v146"/><path opacity=".26" d="M142 275V133c0-22 10-37 31-49 16-10 33-20 47-33 14 13 31 23 47 33 21 12 31 27 31 49v142"/><path opacity=".48" d="M0 225h440M0 234h440"/><path opacity=".62" d="m220 201 9 9-9 9-9-9zM68 122l5 5-5 5-5-5zM372 122l5 5-5 5-5-5z"/></g></svg>
-<h2 class="station-title" id="mixed">إذاعة القرآن الكريم العامة</h2></div>
-<div class="live-audio"><p><strong>تلاوات متنوعة من قرّاء مختلفين</strong></p><p class="detail">بث مباشر من المكتبة الصوتية للقرآن الكريم.</p><audio controls preload="none" controlslist="nodownload noplaybackrate" aria-label="مشغّل إذاعة القرآن الكريم العامة" src="https://backup.qurango.net/radio/mix">متصفحك لا يدعم تشغيل الصوت.</audio></div>
-<div class="panel-meta"><span>المصدر: MP3Quran</span><a href="https://www.mp3quran.net/ar/radios" target="_blank" rel="noopener noreferrer">صفحة الإذاعة ↗</a></div></div></section>
-<section class="station" aria-labelledby="indonesia"><div class="panel"><div class="art"><svg viewBox="0 0 440 275" preserveAspectRatio="xMidYMid slice" fill="none" aria-hidden="true"><defs><pattern id="ornament" width="43" height="43" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0h43v43H0zM21.5 0 43 21.5 21.5 43 0 21.5z" stroke="currentColor" stroke-opacity=".105" stroke-width="1"/></pattern><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#102d28" stop-opacity=".24"/><stop offset="1" stop-color="#102d28" stop-opacity="0"/></linearGradient></defs><path fill="url(#ornament)" d="M0 0h440v275H0z"/><path fill="url(#fade)" d="M0 0h440v275H0z"/><g stroke="currentColor"><path opacity=".39" d="M105 275V128c0-36 15-58 48-75 29-15 50-28 67-48 17 20 38 33 67 48 33 17 48 39 48 75v147"/><path opacity=".50" d="M124 275V129c0-30 14-47 40-61 23-12 40-22 56-38 16 16 33 26 56 38 26 14 40 31 40 61v146"/><path opacity=".26" d="M142 275V133c0-22 10-37 31-49 16-10 33-20 47-33 14 13 31 23 47 33 21 12 31 27 31 49v142"/><path opacity=".48" d="M0 225h440M0 234h440"/><path opacity=".62" d="m220 201 9 9-9 9-9-9zM68 122l5 5-5 5-5-5zM372 122l5 5-5 5-5-5z"/></g></svg>
-<h2 class="station-title" id="indonesia">راديو إسلام إندونيسيا</h2></div><div class="live-audio widget-launch" id="launch-indonesia"><p><strong>بث مباشر من إندونيسيا</strong></p><button class="open" type="button">افتح مشغّل إندونيسيا</button></div><div id="indonesia-player"></div><template id="indonesia-frame"><iframe title="مشغّل إذاعة القرآن الكريم من راديو إسلام إندونيسيا" src="https://player.radioislam.or.id/e/radio/RadioQuran?theme=rii&amp;mode=card" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay"></iframe></template><noscript><p class="panel-meta">فعّل JavaScript لفتح مشغّل إندونيسيا هنا، أو استخدم رابط المحطة أدناه.</p></noscript><div class="panel-meta"><span>المصدر: راديو إسلام إندونيسيا</span><a href="https://player.radioislam.or.id/radio/RadioQuran" target="_blank" rel="noopener noreferrer">صفحة المحطة ↗</a></div></div></section>
-</div>
-<p class="hint">لو البث وقف، جرّب تشغيله من جديد.</p>
-</main>
-<footer class="foot"><span>صفحة مستقلة. الصوت بيشتغل من مصادر المحطات مباشرة.</span></footer>
+
+<div class="statusbar" id="statusbar" data-mode="idle" role="status" aria-live="polite">
+  <span class="dot" aria-hidden="true"></span>
+  <span class="bartext" id="bartext">مفيش محطة شغالة دلوقتي</span>
 </div>
 
-<script>(()=>{const audio=document.querySelector('audio');const launch=document.getElementById('launch-indonesia');const host=document.getElementById('indonesia-player');const template=document.getElementById('indonesia-frame');launch.querySelector('button').addEventListener('click',()=>{audio.pause();host.append(template.content.cloneNode(true));launch.hidden=true;host.querySelector('iframe').focus();});audio.addEventListener('play',()=>{if(host.childElementCount){host.replaceChildren();launch.hidden=false;}});})();</script>
+<div class="wrap">
+<header class="top">
+  <p class="eyebrow">البث الإذاعي المباشر</p>
+  <h1>راديو القرآن الكريم</h1>
+  <p class="intro">اختار محطة ودوس زرار التشغيل. الشريط اللي فوق بيقولك أنهي محطة شغالة. تنبيه التأخير والقطع بيظهر لمحطة MP3Quran بس، أما مشغّل إندونيسيا فالصوت والتحميل جوه مشغّله هو.</p>
+</header>
+
+<main class="stations">
+
+  <!-- Station 1: MP3Quran (native audio, full feedback) -->
+  <section class="station" id="st-mix" data-active="false" aria-labelledby="name-mix">
+    <div class="station-head">
+      <h2 id="name-mix">تلاوات MP3Quran المتنوعة</h2>
+      <span class="livechip"><i></i> شغالة</span>
+    </div>
+    <p class="desc">تلاوات متنوعة من قرّاء مختلفين، بث مباشر من MP3Quran.</p>
+    <div class="control">
+      <button class="playbtn" id="btn-mix" type="button" data-playing="false" aria-label="تشغيل تلاوات MP3Quran المتنوعة">
+        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <div class="stateline" id="line-mix" data-tone="idle">
+        <span class="main">المحطة جاهزة</span>
+        <span class="sub">دوس تشغيل عشان تسمع</span>
+      </div>
+    </div>
+    <div class="actions" id="retrybox-mix">
+      <button class="retry" id="retry-mix" type="button">جرّب تاني</button>
+    </div>
+    <div class="meta"><span>المصدر: MP3Quran</span><a href="https://www.mp3quran.net/ar/radios" target="_blank" rel="noopener noreferrer">صفحة الإذاعة ↗</a></div>
+  </section>
+
+  <!-- Station 2: Radio Islam Indonesia (official embed player) -->
+  <section class="station" id="st-rii" data-active="false" aria-labelledby="name-rii">
+    <div class="station-head">
+      <h2 id="name-rii">راديو إسلام إندونيسيا</h2>
+      <span class="livechip"><i></i> <span id="chip-rii">شغالة</span></span>
+    </div>
+    <p class="desc">بث مباشر من إندونيسيا — بينشتغل من مشغّل المحطة الرسمي جوه الصفحة.</p>
+    <div class="control">
+      <button class="playbtn" id="btn-rii" type="button" data-playing="false" aria-label="تشغيل راديو إسلام إندونيسيا">
+        <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>
+        <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>
+      </button>
+      <div class="stateline" id="line-rii" data-tone="idle">
+        <span class="main">المحطة جاهزة</span>
+        <span class="sub">دوس تشغيل عشان يفتح المشغّل</span>
+      </div>
+    </div>
+    <div class="framehost" id="frame-rii"></div>
+    <template id="tpl-rii"><iframe title="مشغّل راديو إسلام إندونيسيا" src="https://player.radioislam.or.id/e/radio/RadioQuran?theme=rii&amp;mode=card" scrolling="no" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay"></iframe></template>
+    <div class="meta"><span>المصدر: راديو إسلام إندونيسيا</span><a href="https://player.radioislam.or.id/radio/RadioQuran" target="_blank" rel="noopener noreferrer">صفحة المحطة ↗</a></div>
+  </section>
+
+</main>
+
+<footer class="foot">الصوت بيشتغل من مصادر المحطات مباشرة. تلاوات MP3Quran وراديو إسلام إندونيسيا.</footer>
+</div>
+
+<audio id="audio-mix" preload="none" src="https://backup.qurango.net/radio/mix"></audio>
+
+<script>
+(function(){
+  "use strict";
+  var bar=document.getElementById('statusbar'), bartext=document.getElementById('bartext');
+  var audio=document.getElementById('audio-mix');
+  var stMix=document.getElementById('st-mix'), btnMix=document.getElementById('btn-mix'),
+      lineMix=document.getElementById('line-mix'), retryBox=document.getElementById('retrybox-mix'),
+      retryBtn=document.getElementById('retry-mix');
+  var stRii=document.getElementById('st-rii'), btnRii=document.getElementById('btn-rii'),
+      lineRii=document.getElementById('line-rii'), frameHost=document.getElementById('frame-rii'),
+      tplRii=document.getElementById('tpl-rii');
+  var SLOW_MS=12000, slowTimer=null;
+
+  function setBar(mode,text){bar.dataset.mode=mode;bartext.textContent=text;}
+  function setLine(line,tone,main,sub){line.dataset.tone=tone;line.querySelector('.main').textContent=main;line.querySelector('.sub').textContent=sub;}
+  function clearSlow(){if(slowTimer){clearTimeout(slowTimer);slowTimer=null;}}
+  function armSlow(){
+    clearSlow();
+    slowTimer=setTimeout(function(){
+      setLine(lineMix,'error','البث بياخد وقت أطول من المعتاد','ممكن الشبكة بطيئة أو البث وقف — جرّب تاني');
+      retryBox.classList.add('show');
+      setBar('busy','لسه بنحاول نشغّل: تلاوات MP3Quran المتنوعة');
+    },SLOW_MS);
+  }
+
+  /* ===== Station 1: native audio ===== */
+  function stopMix(silent){
+    clearSlow(); audio.pause();
+    btnMix.dataset.playing="false"; btnMix.setAttribute('aria-label','تشغيل تلاوات MP3Quran المتنوعة');
+    stMix.dataset.active="false";
+    if(!silent){ setLine(lineMix,'idle','المحطة جاهزة','دوس تشغيل عشان تسمع'); retryBox.classList.remove('show'); }
+  }
+  function playMix(){
+    stopRii(true);
+    stMix.dataset.active="true"; btnMix.dataset.playing="true";
+    btnMix.setAttribute('aria-label','إيقاف تلاوات MP3Quran المتنوعة');
+    setLine(lineMix,'busy','جاري التشغيل…','بنجهّز البث، ثانية واحدة');
+    retryBox.classList.remove('show');
+    setBar('busy','جاري تشغيل: تلاوات MP3Quran المتنوعة');
+    armSlow();
+    var p=audio.play();
+    if(p&&p.catch){p.catch(function(){ mixError(); });}
+  }
+  function mixError(){
+    clearSlow();
+    btnMix.dataset.playing="false"; stMix.dataset.active="false";
+    setLine(lineMix,'error','البث وقف أو قطع','دوس جرّب تاني، ولو تكرر جرّب المحطة التانية');
+    retryBox.classList.add('show');
+    setBar('error','البث وقف: تلاوات MP3Quran المتنوعة');
+  }
+
+  btnMix.addEventListener('click',function(){
+    if(audio.paused){ playMix(); } else { stopMix(false); setBar('idle','مفيش محطة شغالة دلوقتي'); }
+  });
+  retryBtn.addEventListener('click',function(){ audio.load(); playMix(); });
+
+  audio.addEventListener('playing',function(){
+    clearSlow(); retryBox.classList.remove('show');
+    stMix.dataset.active="true"; btnMix.dataset.playing="true";
+    setLine(lineMix,'live','المحطة شغالة دلوقتي','البث المباشر شغال');
+    setBar('live','الشغالة دلوقتي: تلاوات MP3Quran المتنوعة');
+  });
+  audio.addEventListener('waiting',function(){
+    if(audio.paused) return;
+    setLine(lineMix,'busy','جاري التحميل…','البث بيحمل، استنى لحظة');
+    setBar('busy','بيحمل: تلاوات MP3Quran المتنوعة');
+    armSlow();
+  });
+  audio.addEventListener('stalled',function(){
+    if(audio.paused) return;
+    setLine(lineMix,'busy','البث متلكد…','الشبكة بطيئة، لسه بنحاول');
+    armSlow();
+  });
+  audio.addEventListener('error',function(){ if(!audio.paused||audio.error){ mixError(); } });
+  audio.addEventListener('ended',function(){ mixError(); });
+  audio.addEventListener('pause',function(){
+    clearSlow();
+    if(bar.dataset.mode!=='idle' && stRii.dataset.active!=='true'){
+      stMix.dataset.active="false"; btnMix.dataset.playing="false";
+      if(lineMix.dataset.tone!=='error'){
+        setLine(lineMix,'idle','المحطة متوقفة','دوس تشغيل عشان تكمّل');
+        setBar('idle','مفيش محطة شغالة دلوقتي');
+      }
+    }
+  });
+
+  /* ===== Station 2: Indonesia embed ===== */
+  function stopRii(silent){
+    if(frameHost.childElementCount){ frameHost.replaceChildren(); }
+    btnRii.dataset.playing="false"; btnRii.setAttribute('aria-label','تشغيل راديو إسلام إندونيسيا');
+    stRii.dataset.active="false"; var c=document.getElementById('chip-rii'); if(c)c.textContent='شغالة';
+    if(!silent){ setLine(lineRii,'idle','المحطة جاهزة','دوس تشغيل عشان يفتح المشغّل'); }
+  }
+  btnRii.addEventListener('click',function(){
+    if(frameHost.childElementCount){ stopRii(false); setBar('idle','مفيش محطة شغالة دلوقتي'); return; }
+    stopMix(false);
+    frameHost.append(tplRii.content.cloneNode(true));
+    stRii.dataset.active="true"; btnRii.dataset.playing="true";
+    btnRii.setAttribute('aria-label','إيقاف راديو إسلام إندونيسيا');
+    document.getElementById('chip-rii').textContent='المشغّل مفتوح';
+    setLine(lineRii,'busy','مشغّل إندونيسيا اتفتح','الصوت بيبدأ من زرار التشغيل جوه المشغّل، ومش بنقدر نتأكد من الصوت من برّه');
+    setBar('busy','اتفتح مشغّل: راديو إسلام إندونيسيا (الصوت جوه المشغّل)');
+  });
+})();
+</script>
 </body>
 </html>
